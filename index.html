@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>End Of Zombies — Survivor Account &amp; Co-op Portal</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070506;--card:#130d0f;--panel:#0c0809;--line:#4a1514;--line2:#2f2022;
+  --red:#d61c14;--red2:#800805;--glow:#ff4a3d;--gold:#ffcc44;--green:#39d96c;
+  --text:#f2eaea;--muted:#9e8f90;
+}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Bahnschrift','Segoe UI',system-ui,-apple-system,sans-serif;overflow-x:hidden}
+body{background:radial-gradient(ellipse at 50% -10%,#3d0907 0%,#150708 42%,#060506 100%);padding:18px 14px 52px;display:flex;flex-direction:column;align-items:center}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.045;background-image:radial-gradient(#fff 1px,transparent 0);background-size:3px 3px;z-index:0}
+.wrap{position:relative;z-index:1;width:min(680px,100%);display:flex;flex-direction:column;gap:16px}
+
+/* Header */
+header{text-align:center;padding:8px 0 2px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.emblem{width:58px;height:58px;filter:drop-shadow(0 0 14px #b5100aaa)}
+.blood{font-family:Impact,'Arial Black','Haettenschweiler',sans-serif;color:#d8160e;text-shadow:0 0 22px #8a0805,3px 3px 0 #260202,0 6px 16px #000;letter-spacing:3px;line-height:1.05;text-transform:uppercase}
+header h1{font-size:clamp(32px,7vw,52px)}
+header p{color:#c2aeae;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+.topbar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;background:#1a1214;border:1px solid #482829;color:#d6c8c8}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#666;flex-shrink:0}
+.dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+.dot.off{background:#665}
+
+/* Cards & Buttons */
+.card{background:linear-gradient(180deg,#171012f2,#100b0cf2);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 14px 40px #000c,inset 0 1px 0 #ffffff10}
+.card h2{font-family:Impact,'Arial Black',sans-serif;letter-spacing:1.6px;color:#ff463a;font-size:20px;text-transform:uppercase;margin-bottom:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.subtabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:14px 0 12px}
+button,.btn{font-family:inherit;font-weight:700;color:#fff;border:2px solid var(--glow);border-radius:9px;background:linear-gradient(180deg,#b8140e,#5c0402);box-shadow:0 4px 0 #2a0000,0 0 18px #b0000055;padding:11px 18px;font-size:15px;letter-spacing:1.4px;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .08s,filter .12s}
+button:hover,.btn:hover{filter:brightness(1.1)}
+button:active,.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #2a0000}
+button:disabled{opacity:.42;cursor:not-allowed;filter:none}
+button.dark,.btn.dark{background:linear-gradient(180deg,#2f2b2d,#171516);border-color:#5f5254;box-shadow:0 4px 0 #090708}
+button.sm{padding:6px 12px;font-size:12px;letter-spacing:1px;border-width:1.5px;box-shadow:0 2px 0 #180000}
+.tab{background:#1b1416;border-color:#463336;box-shadow:none;color:#bbb}
+.tab.on{background:linear-gradient(180deg,#b8140e,#5c0402);border-color:var(--glow);color:#fff;box-shadow:0 0 14px #b0000055}
+.subtab{padding:8px 10px;font-size:13px;background:#171113;border-color:#3d2a2c;box-shadow:none;color:#b4a4a4;position:relative}
+.subtab.on{background:#2b1212;border-color:#ff4a3d;color:#fff}
+.badge{background:#e02018;color:#fff;border-radius:999px;font-size:10px;padding:1px 6px;margin-left:4px;font-weight:700}
+
+/* Forms */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:12px;color:#d6bebe;letter-spacing:1.1px;text-transform:uppercase;font-weight:700}
+.input-wrap{position:relative;display:flex;align-items:center}
+.field input,.search input,select{width:100%;padding:11px 13px;border-radius:8px;border:1px solid #5a3232;background:#0a0708;color:#fff;font-family:inherit;font-size:15px;outline:none}
+.field input:focus,.search input:focus,select:focus{border-color:var(--glow);box-shadow:0 0 0 2px #ff4a3d33}
+.eye{position:absolute;right:8px;background:none;border:none;box-shadow:none;color:#aaa;padding:4px 8px;font-size:12px}
+.eye:hover{color:#fff;filter:none}
+
+.msg{padding:10px 13px;border-radius:9px;font-size:14px;display:none}
+.msg.err{display:block;background:#3a0c0a;border:1px solid #c22820;color:#ffbcb6}
+.msg.ok{display:block;background:#0e3319;border:1px solid #2b944c;color:#b6f5c8}
+.hidden{display:none!important}
+
+/* Layout helpers */
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+@media(max-width:460px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--panel);border:1px solid #341d1f;border-radius:10px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--gold);line-height:1.1}
+.stat span{font-size:10px;color:var(--muted);letter-spacing:1.1px;text-transform:uppercase}
+
+/* 4-Player Party Grid */
+.slots{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+@media(max-width:460px){.slots{grid-template-columns:1fr}}
+.slot{background:var(--panel);border:1px dashed #3d2a2c;border-radius:10px;padding:10px 12px;min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.slot.filled{border-style:solid;border-color:#5a2220;background:#140c0d}
+.slot-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px}
+.slot-sub{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+
+/* Lists & Chat */
+.list{display:flex;flex-direction:column;gap:8px;margin-top:8px;max-height:240px;overflow:auto}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);border:1px solid var(--line2);border-radius:9px;padding:9px 11px;font-size:14px}
+.item small{color:var(--muted);display:block;font-size:12px;margin-top:2px}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sec-title{font-size:13px;font-weight:700;letter-spacing:1.5px;color:#ff6256;text-transform:uppercase;margin-top:14px;border-bottom:1px solid #331919;padding-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+.search{display:flex;gap:8px;margin-top:8px}
+.search input{flex:1;padding:9px 11px}
+.play-hero{width:100%;font-size:19px;padding:13px;margin-top:10px}
+
+/* Party chat */
+.chat-box{background:#080607;border:1px solid #331e20;border-radius:9px;height:130px;overflow:auto;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:5px;margin:10px 0 8px}
+.chat-box .cl b{color:#ffaa66}
+.chat-form{display:flex;gap:8px}
+.chat-form input{flex:1;padding:9px 11px;border-radius:8px;border:1px solid #5a3232;background:#0a0708;color:#fff;font-family:inherit;font-size:14px}
+
+/* Invite banner */
+.invite-banner{background:linear-gradient(90deg,#3b0d0b,#1f1012);border:1px solid #ff5648;border-radius:11px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;box-shadow:0 0 18px #b0000044}
+.feature-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+@media(max-width:480px){.feature-strip{grid-template-columns:1fr}}
+.feat{background:#0d090a;border:1px solid #2c1b1d;border-radius:9px;padding:10px;font-size:12px;color:#c4b4b4;line-height:1.4}
+.feat b{display:block;color:#ff6658;font-size:13px;margin-bottom:3px;letter-spacing:.5px}
+footer{text-align:center;font-size:12px;color:#78696a;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="wrap">
+  <header>
+    <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" fill="#180707" stroke="#d61c14" stroke-width="2.5"/>
+      <circle cx="32" cy="32" r="9" fill="none" stroke="#ff4a3d" stroke-width="2.5"/>
+      <path d="M32 6 A14 14 0 0 1 45 19 L39 22 A8 8 0 0 0 25 22 L19 19 A14 14 0 0 1 32 6 Z" fill="#d61c14"/>
+      <path d="M54 45 A14 14 0 0 1 36 56 L36 49 A8 8 0 0 0 44 38 L50 39 A14 14 0 0 1 54 45 Z" fill="#d61c14"/>
+      <path d="M10 45 A14 14 0 0 0 28 56 L28 49 A8 8 0 0 1 20 38 L14 39 A14 14 0 0 0 10 45 Z" fill="#d61c14"/>
+      <circle cx="32" cy="32" r="3" fill="#ffcc44"/>
+    </svg>
+    <h1 class="blood">END OF ZOMBIES</h1>
+    <p>Survivor Accounts &middot; Friends &middot; 4-Player Co-op</p>
+    <div class="topbar">
+      <span class="pill" id="srvPill"><span class="dot" id="srvDot"></span><span id="srvTxt">Connecting…</span></span>
+      <span class="pill" id="onlinePill">Survivors Online: <b id="onlineCnt">0</b></span>
+    </div>
+  </header>
+
+  <div id="msg" class="msg"></div>
+
+  <!-- AUTH VIEW (LOG IN / SIGN UP) -->
+  <section id="authCard" class="card">
+    <div class="tabs">
+      <button id="tabLogin" class="tab on" type="button">Log In</button>
+      <button id="tabSignup" class="tab" type="button">Sign Up</button>
+    </div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="lUser">Username</label>
+        <input id="lUser" autocomplete="username" placeholder="Enter your callsign" required>
+      </div>
+      <div class="field">
+        <label for="lPass">Password</label>
+        <div class="input-wrap">
+          <input id="lPass" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <button class="eye" type="button" data-eye="lPass">Show</button>
+        </div>
+      </div>
+      <button type="submit" style="width:100%" id="bLogin">▶ Log In &amp; Enter Portal</button>
+    </form>
+
+    <form id="signupForm" class="hidden">
+      <div class="field">
+        <label for="sUser">Username (3–20 chars: letters, numbers, _ -)</label>
+        <input id="sUser" autocomplete="username" placeholder="Choose a unique callsign" minlength="3" maxlength="20" required>
+      </div>
+      <div class="field">
+        <label for="sDisplay">Display Name (optional)</label>
+        <input id="sDisplay" maxlength="24" placeholder="Name shown to friends &amp; squad">
+      </div>
+      <div class="field">
+        <label for="sPass">Password (min 4 chars)</label>
+        <div class="input-wrap">
+          <input id="sPass" type="password" autocomplete="new-password" placeholder="Create a password" minlength="4" required>
+          <button class="eye" type="button" data-eye="sPass">Show</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="sPass2">Confirm Password</label>
+        <input id="sPass2" type="password" autocomplete="new-password" placeholder="Repeat password" minlength="4" required>
+      </div>
+      <button type="submit" style="width:100%" id="bSignup">☠ Create Survivor Account</button>
+    </form>
+
+    <div class="feature-strip">
+      <div class="feat"><b>1. Create Account</b>Sign up in seconds to unlock friends &amp; cloud progress.</div>
+      <div class="feat"><b>2. Add Friends</b>Find friends by username and invite up to 4 players.</div>
+      <div class="feat"><b>3. Co-op &amp; Mobile</b>Play together on PC &amp; mobile with auto-optimized FPS.</div>
+    </div>
+
+    <div style="margin-top:14px;text-align:center">
+      <a class="btn dark sm" href="/game" style="width:100%">Play Offline Solo (No Account Needed)</a>
+    </div>
+  </section>
+
+  <!-- ACCOUNT DASHBOARD -->
+  <section id="dashCard" class="card hidden">
+    <div class="row">
+      <div>
+        <div style="font-size:24px;font-weight:700;letter-spacing:1px" id="dName"></div>
+        <div style="font-size:13px;color:#a89898" id="dUser"></div>
+      </div>
+      <span class="pill"><span class="dot on"></span> MULTIPLAYER READY</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="dLevel">1</b><span>Level</span></div>
+      <div class="stat"><b id="dKills">0</b><span>Kills</span></div>
+      <div class="stat"><b id="dFriends">0</b><span>Friends</span></div>
+      <div class="stat"><b id="dParty">0/4</b><span>Party</span></div>
+    </div>
+
+    <a class="btn play-hero" href="/game" id="launchGame">▶ Launch End Of Zombies</a>
+
+    <div class="row" style="margin-top:10px">
+      <button class="dark sm" type="button" id="copyLink">Copy Website Link</button>
+      <button class="dark sm" type="button" id="bLogout">Log Out</button>
+    </div>
+
+    <div id="inviteArea" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+
+    <div class="subtabs">
+      <button id="stParty" class="subtab on" type="button">Party <span id="pBadge">0/4</span></button>
+      <button id="stFriends" class="subtab" type="button">Friends <span id="fBadge">0</span></button>
+      <button id="stReq" class="subtab" type="button">Requests <span id="rBadge">0</span></button>
+    </div>
+
+    <!-- PARTY TAB -->
+    <div id="paneParty">
+      <div class="sec-title"><span>4-Player Squad Party</span><span id="partyHint" style="color:#aaa;font-size:11px">Max 4 Players</span></div>
+      <div id="partySlots" class="slots"></div>
+      <div id="partyControls" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+      <div class="sec-title" style="margin-top:14px"><span>Party Chat</span></div>
+      <div id="partyChat" class="chat-box"></div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatIn" maxlength="180" placeholder="Message your squad…" disabled>
+        <button id="chatSend" class="sm" type="submit" disabled>Send</button>
+      </form>
+    </div>
+
+    <!-- FRIENDS TAB -->
+    <div id="paneFriends" class="hidden">
+      <div class="sec-title"><span>Your Friends</span></div>
+      <div id="friendList" class="list"></div>
+
+      <div class="sec-title"><span>Find &amp; Add Survivors</span></div>
+      <div class="search">
+        <input id="qSearch" placeholder="Search by username…">
+        <button class="sm" type="button" id="bSearch">Search</button>
+      </div>
+      <div id="playerList" class="list"></div>
+    </div>
+
+    <!-- REQUESTS TAB -->
+    <div id="paneReq" class="hidden">
+      <div class="sec-title"><span>Incoming Friend Requests</span></div>
+      <div id="reqList" class="list"></div>
+    </div>
+  </section>
+
+  <footer>End Of Zombies &middot; SQLite Accounts &middot; Friends &middot; Up to 4-Player Co-op</footer>
+</div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const TOKEN_KEY = 'eoz_token';
+const SQUAD_COLS = ['#44ccff', '#44ff77', '#ffaa33', '#ee66ff'];
+const MAX_PARTY = 4;
+let token = localStorage.getItem(TOKEN_KEY) || '';
+let me = null;
+let activeTab = 'party';
+let ws = null;
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function showMsg(text, ok = false) {
+  const el = $('msg');
+  el.textContent = text;
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+}
+function clearMsg() { $('msg').className = 'msg'; }
+
+async function api(url, method = 'GET', body = null) {
+  const opts = { method, headers: {} };
+  if (token) opts.headers.Authorization = 'Bearer ' + token;
+  if (body) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('Request failed (' + res.status + ')'));
+  return data;
+}
+
+/* Password show/hide toggles */
+document.querySelectorAll('[data-eye]').forEach((btn) => {
+  btn.onclick = () => {
+    const inp = $(btn.dataset.eye);
+    const hide = inp.type === 'password';
+    inp.type = hide ? 'text' : 'password';
+    btn.textContent = hide ? 'Hide' : 'Show';
+  };
+});
+
+/* Tabs */
+function switchAuthTab(which) {
+  clearMsg();
+  const isLogin = which === 'login';
+  $('tabLogin').classList.toggle('on', isLogin);
+  $('tabSignup').classList.toggle('on', !isLogin);
+  $('loginForm').classList.toggle('hidden', !isLogin);
+  $('signupForm').classList.toggle('hidden', isLogin);
+}
+$('tabLogin').onclick = () => switchAuthTab('login');
+$('tabSignup').onclick = () => switchAuthTab('signup');
+if (location.pathname === '/signup') switchAuthTab('signup');
+
+function switchDashTab(tab) {
+  activeTab = tab;
+  $('stParty').classList.toggle('on', tab === 'party');
+  $('stFriends').classList.toggle('on', tab === 'friends');
+  $('stReq').classList.toggle('on', tab === 'req');
+  $('paneParty').classList.toggle('hidden', tab !== 'party');
+  $('paneFriends').classList.toggle('hidden', tab !== 'friends');
+  $('paneReq').classList.toggle('hidden', tab !== 'req');
+}
+$('stParty').onclick = () => switchDashTab('party');
+$('stFriends').onclick = () => switchDashTab('friends');
+$('stReq').onclick = () => switchDashTab('req');
+
+/* Live WebSocket sync on the website */
+function disconnectWs() {
+  if (ws) { try { ws.close(); } catch {} ws = null; }
+  $('srvDot').className = 'dot';
+}
+function connectWs() {
+  disconnectWs();
+  if (!token) return;
+  try {
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const sock = new WebSocket(`${proto}//${location.host}/ws`);
+    ws = sock;
+    sock.onopen = () => {
+      $('srvDot').className = 'dot on';
+      $('srvTxt').textContent = 'Server Live';
+      sock.send(JSON.stringify({ type: 'auth', token }));
+    };
+    sock.onmessage = (ev) => {
+      try {
+        const m = JSON.parse(ev.data);
+        if (m.type === 'auth_ok' || m.type === 'sync') {
+          me = {
+            user: m.user, friends: m.friends || [], incomingRequests: m.incomingRequests || [],
+            outgoingRequests: m.outgoingRequests || [], party: m.party || null,
+            partyInvites: m.partyInvites || [], onlineCount: m.onlineCount || 1
+          };
+          renderDashboard();
+        } else if (m.type === 'party_update') {
+          if (me) me.party = m.party;
+          renderDashboard();
+        } else if (m.type === 'party_chat' && m.entry) {
+          if (me && me.party) {
+            me.party.chat = me.party.chat || [];
+            me.party.chat.push(m.entry);
+            if (me.party.chat.length > 40) me.party.chat.shift();
+            renderChat();
+          }
+        } else if (m.type === 'party_invite') {
+          if (me) {
+            me.partyInvites = (me.partyInvites || []).filter((i) => i.partyId !== m.invite.partyId);
+            me.partyInvites.push(m.invite);
+            renderInvites();
+            showMsg((m.invite.fromDisplayName || m.invite.fromUsername) + ' invited you to their party!', true);
+          }
+        } else if (m.type === 'party_game_start') {
+          showMsg('Squad leader started Level ' + m.level + '! Opening game…', true);
+          setTimeout(() => { location.href = '/game'; }, 500);
+        }
+      } catch {}
+    };
+    sock.onclose = () => {
+      if (ws === sock) {
+        ws = null;
+        if (token) setTimeout(connectWs, 3000);
+      }
+    };
+    sock.onerror = () => {};
+  } catch {}
+}
+
+/* Forms */
+$('loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  clearMsg();
+  try {
+    const data = await api('/api/login', 'POST', {
+      username: $('lUser').value.trim(),
+      password: $('lPass').value
+    });
+    token = data.token;
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem('eoz_user', JSON.stringify(data.user));
+    $('lPass').value = '';
+    showMsg('Welcome back, ' + (data.user.displayName || data.user.username) + '!', true);
+    await loadDashboard();
+    connectWs();
+  } catch (err) {
+    showMsg(err.message);
+  }
+};
+
+$('signupForm').onsubmit = async (e) => {
+  e.preventDefault();
+  clearMsg();
+  const pass = $('sPass').value;
+  if (pass !== $('sPass2').value) return showMsg('Passwords do not match.');
+  try {
+    const data = await api('/api/signup', 'POST', {
+      username: $('sUser').value.trim(),
+      displayName: $('sDisplay').value.trim() || $('sUser').value.trim(),
+      password: pass
+    });
+    token = data.token;
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem('eoz_user', JSON.stringify(data.user));
+    $('sPass').value = '';
+    $('sPass2').value = '';
+    showMsg('Survivor account created! Add friends and launch co-op.', true);
+    await loadDashboard();
+    connectWs();
+  } catch (err) {
+    showMsg(err.message);
+  }
+};
+
+$('bLogout').onclick = async () => {
+  try { await api('/api/logout', 'POST'); } catch {}
+  disconnectWs();
+  token = '';
+  me = null;
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem('eoz_user');
+  $('dashCard').classList.add('hidden');
+  $('authCard').classList.remove('hidden');
+  showMsg('Logged out.', true);
+};
+
+$('copyLink').onclick = async () => {
+  const url = location.origin + '/';
+  try {
+    await navigator.clipboard.writeText(url);
+    showMsg('Copied website link: ' + url, true);
+  } catch {
+    showMsg('Share this URL with friends: ' + url, true);
+  }
+};
+
+/* Rendering helpers */
+function makeBtn(label, cls, fn) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'sm ' + cls;
+  b.textContent = label;
+  b.onclick = fn;
+  return b;
+}
+
+function renderList(el, items, emptyText, renderActions) {
+  el.innerHTML = '';
+  if (!items.length) {
+    el.innerHTML = `<div class="item"><small>${emptyText}</small></div>`;
+    return;
+  }
+  for (const it of items) {
+    const div = document.createElement('div');
+    div.className = 'item';
+    const left = document.createElement('div');
+    left.innerHTML = `<b>${esc(it.displayName || it.username)}</b> <span style="color:#8c7d7e">@${esc(it.username)}</span><small><span class="dot ${it.online ? 'on' : 'off'}"></span> ${it.online ? 'Online' : 'Offline'} &middot; Level ${it.unlockedLevel || 1}</small>`;
+    const acts = document.createElement('div');
+    acts.className = 'acts';
+    renderActions(acts, it);
+    div.append(left, acts);
+    el.appendChild(div);
+  }
+}
+
+function renderInvites() {
+  const box = $('inviteArea');
+  box.innerHTML = '';
+  const invs = (me && me.partyInvites) || [];
+  for (const inv of invs) {
+    const b = document.createElement('div');
+    b.className = 'invite-banner';
+    b.innerHTML = `<div><b>Party Invite</b><div style="font-size:13px;color:#e6cccc"><b>${esc(inv.fromDisplayName || inv.fromUsername)}</b> invited you (${inv.membersCount || 1}/${inv.maxSize || 4} players)</div></div>`;
+    const acts = document.createElement('div');
+    acts.className = 'acts';
+    acts.style.display = 'flex';
+    acts.style.gap = '6px';
+    acts.append(
+      makeBtn('Accept', '', async () => {
+        try {
+          await api('/api/party/accept', 'POST', { partyId: inv.partyId });
+          showMsg('Joined party!', true);
+          switchDashTab('party');
+          await loadDashboard();
+        } catch (e) { showMsg(e.message); await loadDashboard(); }
+      }),
+      makeBtn('Decline', 'dark', async () => {
+        try { await api('/api/party/decline', 'POST', { partyId: inv.partyId }); await loadDashboard(); } catch {}
+      })
+    );
+    b.appendChild(acts);
+    box.appendChild(b);
+  }
+}
+
+function renderChat() {
+  const box = $('partyChat');
+  const party = me && me.party;
+  $('chatIn').disabled = !party;
+  $('chatSend').disabled = !party;
+  if (!party || !party.chat || !party.chat.length) {
+    box.innerHTML = `<div class="cl" style="color:#776">${party ? 'No messages yet. Say hi to your squad!' : 'Create or join a party to use squad chat.'}</div>`;
+    return;
+  }
+  box.innerHTML = party.chat.map((c) => `<div class="cl"><b>${esc(c.displayName || c.username || c.from)}:</b> ${esc(c.text)}</div>`).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderParty() {
+  const party = me && me.party;
+  const members = party ? party.members : [];
+  const isLeader = party && me && party.leaderId === me.user.id;
+  $('pBadge').textContent = `${members.length}/${MAX_PARTY}`;
+  $('dParty').textContent = `${members.length}/${MAX_PARTY}`;
+
+  const slots = $('partySlots');
+  slots.innerHTML = '';
+  for (let i = 0; i < MAX_PARTY; i++) {
+    const m = members[i];
+    const div = document.createElement('div');
+    if (m) {
+      div.className = 'slot filled';
+      const isMe = me && m.id === me.user.id;
+      const col = SQUAD_COLS[i % 4];
+      div.innerHTML = `<div class="slot-top"><b style="color:${col}">${m.id === party.leaderId ? '★ ' : ''}${esc(m.displayName || m.username)}</b>${isMe ? '<span class="pill" style="padding:1px 6px;font-size:10px">YOU</span>' : ''}</div>
+        <div class="slot-sub"><span><span class="dot ${m.online ? 'on' : 'off'}"></span> ${m.online ? 'Online' : 'Offline'}</span>${isLeader && !isMe ? `<button type="button" class="dark sm" data-kick="${m.id}">Kick</button>` : ''}</div>`;
+    } else {
+      div.className = 'slot';
+      div.innerHTML = `<div style="color:#7e6d6e;font-size:13px">Slot ${i + 1} / ${MAX_PARTY} &middot; Open</div>`;
+    }
+    slots.appendChild(div);
+  }
+  slots.querySelectorAll('[data-kick]').forEach((btn) => {
+    btn.onclick = async () => {
+      try { await api('/api/party/kick', 'POST', { userId: +btn.dataset.kick }); await loadDashboard(); } catch (e) { showMsg(e.message); }
+    };
+  });
+
+  const ctl = $('partyControls');
+  ctl.innerHTML = '';
+  if (!party) {
+    ctl.appendChild(makeBtn('+ Create Party (1/4)', '', async () => {
+      try { await api('/api/party/create', 'POST'); showMsg('Party created! Invite friends from your Friends list.', true); await loadDashboard(); } catch (e) { showMsg(e.message); }
+    }));
+  } else {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const lvOpts = Array.from({ length: 9 }, (_, k) => k + 1).map((l) =>
+      `<option value="${l}" ${l === (party.level || 1) ? 'selected' : ''} ${l > (me.user.unlockedLevel || 1) ? 'disabled' : ''}>Level ${l}${l % 3 === 0 ? ' (Boss)' : ''}</option>`
+    ).join('');
+    row.innerHTML = `<span style="font-size:13px;color:#c8b6b6">Mission Level</span><select id="pLevelSel" style="width:auto;min-width:160px;padding:7px 10px" ${isLeader ? '' : 'disabled'}>${lvOpts}</select>`;
+    ctl.appendChild(row);
+    if ($('pLevelSel')) {
+      $('pLevelSel').onchange = async (e) => {
+        try { await api('/api/party/level', 'POST', { level: +e.target.value }); } catch (err) { showMsg(err.message); }
+      };
+    }
+    if (isLeader) {
+      const startBtn = makeBtn(members.length < 2 ? 'Invite 1+ Friend to Start Co-op' : `▶ Start Co-op Mission (${members.length}/${MAX_PARTY})`, '', async () => {
+        try {
+          const lv = +($('pLevelSel') ? $('pLevelSel').value : party.level) || 1;
+          await api('/api/party/start', 'POST', { level: lv });
+          location.href = '/game';
+        } catch (err) { showMsg(err.message); }
+      });
+      startBtn.disabled = members.length < 2;
+      ctl.appendChild(startBtn);
+    } else {
+      const note = document.createElement('div');
+      note.style.cssText = 'text-align:center;font-size:13px;color:#b8a4a4;padding:4px';
+      note.textContent = 'Waiting for squad leader to launch the mission…';
+      ctl.appendChild(note);
+    }
+    ctl.appendChild(makeBtn('Leave Party', 'dark', async () => {
+      try { await api('/api/party/leave', 'POST'); showMsg('Left party.', true); await loadDashboard(); } catch (err) { showMsg(err.message); }
+    }));
+  }
+  renderChat();
+}
+
+function renderDashboard() {
+  if (!me || !me.user) return;
+  localStorage.setItem('eoz_user', JSON.stringify(me.user));
+  $('authCard').classList.add('hidden');
+  $('dashCard').classList.remove('hidden');
+  $('dName').textContent = me.user.displayName || me.user.username;
+  $('dUser').textContent = '@' + me.user.username;
+  $('dLevel').textContent = me.user.unlockedLevel || 1;
+  $('dKills').textContent = me.user.kills || 0;
+  $('dFriends').textContent = me.friends.length;
+  $('onlineCnt').textContent = me.onlineCount || 1;
+  $('srvDot').className = 'dot on';
+  $('srvTxt').textContent = 'Server Live';
+
+  $('fBadge').textContent = me.friends.length;
+  $('rBadge').innerHTML = me.incomingRequests.length ? `${me.incomingRequests.length}<span class="badge">NEW</span>` : '0';
+
+  renderInvites();
+  renderParty();
+
+  const partyMembers = (me.party && me.party.members) || [];
+  const partyFull = partyMembers.length >= MAX_PARTY;
+
+  renderList($('friendList'), me.friends, 'No friends yet — search survivors below to add them.', (box, f) => {
+    const inParty = partyMembers.some((m) => m.id === f.id);
+    const invBtn = makeBtn(inParty ? 'In Party' : (partyFull ? 'Full' : 'Invite'), inParty || partyFull ? 'dark' : '', async () => {
+      try {
+        await api('/api/party/invite', 'POST', { userId: f.id });
+        showMsg('Party invite sent to ' + (f.displayName || f.username) + '!', true);
+        await loadDashboard();
+      } catch (e) { showMsg(e.message); }
+    });
+    invBtn.disabled = inParty || partyFull;
+    box.append(invBtn, makeBtn('Remove', 'dark', async () => {
+      try { await api('/api/friends/remove', 'POST', { userId: f.id }); await loadDashboard(); } catch (e) { showMsg(e.message); }
+    }));
+  });
+
+  renderList($('reqList'), me.incomingRequests, 'No pending friend requests.', (box, r) => {
+    box.append(
+      makeBtn('Accept', '', async () => {
+        try { await api('/api/friends/accept', 'POST', { requestId: r.requestId }); showMsg('Friend request accepted!', true); await loadDashboard(); } catch (e) { showMsg(e.message); }
+      }),
+      makeBtn('Decline', 'dark', async () => {
+        try { await api('/api/friends/decline', 'POST', { requestId: r.requestId }); await loadDashboard(); } catch (e) { showMsg(e.message); }
+      })
+    );
+  });
+
+  searchPlayers();
+}
+
+async function loadDashboard() {
+  if (!token) return;
+  try {
+    me = await api('/api/me');
+    renderDashboard();
+  } catch {
+    token = '';
+    me = null;
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem('eoz_user');
+    $('dashCard').classList.add('hidden');
+    $('authCard').classList.remove('hidden');
+  }
+}
+
+async function searchPlayers() {
+  if (!token) return;
+  try {
+    const q = encodeURIComponent($('qSearch').value.trim());
+    const data = await api('/api/players' + (q ? '?q=' + q : ''));
+    if (typeof data.onlineCount === 'number') $('onlineCnt').textContent = data.onlineCount;
+    renderList($('playerList'), data.players, 'No other accounts registered yet. Share this website link with friends!', (box, p) => {
+      if (p.relationship === 'self') {
+        const sp = document.createElement('span'); sp.className = 'pill'; sp.textContent = 'YOU'; box.appendChild(sp);
+      } else if (p.relationship === 'friend') {
+        const sp = document.createElement('span'); sp.className = 'pill'; sp.textContent = 'FRIENDS'; box.appendChild(sp);
+      } else if (p.relationship === 'pending_sent') {
+        box.appendChild(makeBtn('Cancel', 'dark', async () => {
+          try { await api('/api/friends/decline', 'POST', { requestId: p.requestId }); await loadDashboard(); } catch (e) { showMsg(e.message); }
+        }));
+      } else if (p.relationship === 'pending_received') {
+        box.appendChild(makeBtn('Accept', '', async () => {
+          try { await api('/api/friends/accept', 'POST', { requestId: p.requestId }); showMsg('Now friends with ' + p.username + '!', true); await loadDashboard(); } catch (e) { showMsg(e.message); }
+        }));
+      } else {
+        box.appendChild(makeBtn('+ Add', '', async () => {
+          try { await api('/api/friends/request', 'POST', { userId: p.id }); showMsg('Friend request sent to ' + p.username + '!', true); await loadDashboard(); } catch (e) { showMsg(e.message); }
+        }));
+      }
+    });
+  } catch (e) {
+    showMsg(e.message);
+  }
+}
+
+$('chatForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $('chatIn').value.trim();
+  if (!text || !me || !me.party) return;
+  $('chatIn').value = '';
+  try {
+    const r = await api('/api/party/chat', 'POST', { text });
+    me.party.chat = r.chat || [];
+    renderChat();
+  } catch (err) { showMsg(err.message); }
+};
+
+$('bSearch').onclick = searchPlayers;
+$('qSearch').oninput = searchPlayers;
+
+/* Health check for server pill */
+fetch('/api/health').then((r) => r.json()).then((d) => {
+  $('srvDot').className = 'dot on';
+  $('srvTxt').textContent = 'Server Online';
+  if (typeof d.onlineCount === 'number') $('onlineCnt').textContent = d.onlineCount;
+}).catch(() => {
+  $('srvDot').className = 'dot off';
+  $('srvTxt').textContent = 'Offline Preview';
+});
+
+if (token) {
+  loadDashboard().then(() => { if (token) connectWs(); });
+}
+</script>
+</body>
+</html>
