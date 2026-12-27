@@ -8,7 +8,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#070506;--card:#130d0f;--panel:#0c0809;--line:#4a1514;--line2:#2f2022;
-  --red:#d61c14;--red2:#800805;--glow:#ff4a3d;--gold:#ffcc44;--green:#39d96c;
+  --red:#d61c14;--red2:#800805;--glow:#ff4a3d;--gold:#ffcc44;--green:#39d96c;--amber:#f0ad38;
   --text:#f2eaea;--muted:#9e8f90;
 }
 html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Bahnschrift','Segoe UI',system-ui,-apple-system,sans-serif;overflow-x:hidden}
@@ -26,6 +26,7 @@ header p{color:#c2aeae;font-size:13px;letter-spacing:2px;text-transform:uppercas
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;background:#1a1214;border:1px solid #482829;color:#d6c8c8}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#666;flex-shrink:0}
 .dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+.dot.warn{background:var(--amber);box-shadow:0 0 8px var(--amber)}
 .dot.off{background:#665}
 
 /* Cards & Buttons */
@@ -57,7 +58,13 @@ button.sm{padding:6px 12px;font-size:12px;letter-spacing:1px;border-width:1.5px;
 .msg{padding:10px 13px;border-radius:9px;font-size:14px;display:none}
 .msg.err{display:block;background:#3a0c0a;border:1px solid #c22820;color:#ffbcb6}
 .msg.ok{display:block;background:#0e3319;border:1px solid #2b944c;color:#b6f5c8}
+.msg.info{display:block;background:#261c0d;border:1px solid #966c22;color:#f7dba0}
 .hidden{display:none!important}
+
+/* Server config drawer */
+.cfg-panel{background:#100b0cf5;border:1px solid #5a3232;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.cfg-panel h3{font-size:14px;letter-spacing:1.4px;color:#ff7a6b;text-transform:uppercase}
+.cfg-note{font-size:12px;color:#b8a8a8;line-height:1.45}
 
 /* Layout helpers */
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -116,11 +123,32 @@ footer{text-align:center;font-size:12px;color:#78696a;margin-top:4px}
     <p>Survivor Accounts &middot; Friends &middot; 4-Player Co-op</p>
     <div class="topbar">
       <span class="pill" id="srvPill"><span class="dot" id="srvDot"></span><span id="srvTxt">Connecting…</span></span>
-      <span class="pill" id="onlinePill">Survivors Online: <b id="onlineCnt">0</b></span>
+      <span class="pill" id="onlinePill">Survivors: <b id="onlineCnt">1</b></span>
+      <button class="dark sm" type="button" id="toggleCfg" style="border-radius:999px">⚙ Server / Game Link</button>
     </div>
   </header>
 
   <div id="msg" class="msg"></div>
+
+  <!-- SERVER / GITHUB PAGES CONFIGURATION DRAWER -->
+  <section id="cfgPanel" class="cfg-panel hidden">
+    <h3>Multiplayer Server &amp; Game Link</h3>
+    <div class="cfg-note">
+      Hosted on static GitHub Pages (like <code>rizzler636websites.github.io/LOG-IN/</code>)? Leave the Backend Server blank to use <b>Browser Mode</b> (works right away on GitHub Pages), or paste your hosted <code>server.js</code> URL (e.g. Render/Railway) for real cross-device 4-player online multiplayer.
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label for="cfgServer">Online Backend Server URL (optional)</label>
+      <input id="cfgServer" placeholder="e.g. https://end-of-zombies.onrender.com (blank = Browser Mode)">
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label for="cfgGameUrl">Game Page URL</label>
+      <input id="cfgGameUrl" placeholder="./game.html or https://...">
+    </div>
+    <div class="row">
+      <button class="sm" type="button" id="bSaveCfg">Save &amp; Connect</button>
+      <button class="dark sm" type="button" id="bResetCfg">Use Default</button>
+    </div>
+  </section>
 
   <!-- AUTH VIEW (LOG IN / SIGN UP) -->
   <section id="authCard" class="card">
@@ -146,8 +174,8 @@ footer{text-align:center;font-size:12px;color:#78696a;margin-top:4px}
 
     <form id="signupForm" class="hidden">
       <div class="field">
-        <label for="sUser">Username (3–20 chars: letters, numbers, _ -)</label>
-        <input id="sUser" autocomplete="username" placeholder="Choose a unique callsign" minlength="3" maxlength="20" required>
+        <label for="sUser">Username (2–20 chars: letters, numbers, _, . or -)</label>
+        <input id="sUser" autocomplete="username" placeholder="Choose a unique callsign" minlength="2" maxlength="20" required>
       </div>
       <div class="field">
         <label for="sDisplay">Display Name (optional)</label>
@@ -174,7 +202,7 @@ footer{text-align:center;font-size:12px;color:#78696a;margin-top:4px}
     </div>
 
     <div style="margin-top:14px;text-align:center">
-      <a class="btn dark sm" href="/game" style="width:100%">Play Offline Solo (No Account Needed)</a>
+      <a class="btn dark sm" href="./game.html" id="soloLink" style="width:100%">Play Offline Solo (No Account Needed)</a>
     </div>
   </section>
 
@@ -185,7 +213,7 @@ footer{text-align:center;font-size:12px;color:#78696a;margin-top:4px}
         <div style="font-size:24px;font-weight:700;letter-spacing:1px" id="dName"></div>
         <div style="font-size:13px;color:#a89898" id="dUser"></div>
       </div>
-      <span class="pill"><span class="dot on"></span> MULTIPLAYER READY</span>
+      <span class="pill" id="dModePill"><span class="dot on" id="dModeDot"></span><span id="dModeTxt">MULTIPLAYER READY</span></span>
     </div>
 
     <div class="stats">
@@ -195,7 +223,7 @@ footer{text-align:center;font-size:12px;color:#78696a;margin-top:4px}
       <div class="stat"><b id="dParty">0/4</b><span>Party</span></div>
     </div>
 
-    <a class="btn play-hero" href="/game" id="launchGame">▶ Launch End Of Zombies</a>
+    <a class="btn play-hero" href="./game.html" id="launchGame">▶ Launch End Of Zombies</a>
 
     <div class="row" style="margin-top:10px">
       <button class="dark sm" type="button" id="copyLink">Copy Website Link</button>
@@ -250,35 +278,319 @@ footer{text-align:center;font-size:12px;color:#78696a;margin-top:4px}
 'use strict';
 const $ = (id) => document.getElementById(id);
 const TOKEN_KEY = 'eoz_token';
+const SERVER_KEY = 'eoz_server';
+const GAME_URL_KEY = 'eoz_game_url';
+const LOCAL_DB_KEY = 'eoz_local_db';
 const SQUAD_COLS = ['#44ccff', '#44ff77', '#ffaa33', '#ee66ff'];
 const MAX_PARTY = 4;
-let token = localStorage.getItem(TOKEN_KEY) || '';
+
+/* ---------- Safe storage (localStorage + window.name + memory fallback) ---------- */
+const MEM_LS = new Map();
+const safeLS = {
+  _readWin() {
+    try {
+      if (typeof window !== 'undefined' && typeof window.name === 'string' && window.name.startsWith('EOZ_LS:')) {
+        const obj = JSON.parse(window.name.slice(7));
+        if (obj && typeof obj === 'object') for (const [k, v] of Object.entries(obj)) if (!MEM_LS.has(k)) MEM_LS.set(k, String(v));
+      }
+    } catch {}
+  },
+  _syncWin() {
+    try {
+      if (typeof window !== 'undefined') {
+        const obj = {};
+        for (const [k, v] of MEM_LS.entries()) obj[k] = v;
+        window.name = 'EOZ_LS:' + JSON.stringify(obj);
+      }
+    } catch {}
+  },
+  get(k) {
+    try { const v = localStorage.getItem(k); if (v !== null) { MEM_LS.set(k, v); return v; } } catch {}
+    this._readWin();
+    return MEM_LS.has(k) ? MEM_LS.get(k) : null;
+  },
+  set(k, v) {
+    const s = String(v);
+    MEM_LS.set(k, s);
+    this._syncWin();
+    try { localStorage.setItem(k, s); } catch {}
+  },
+  del(k) {
+    MEM_LS.delete(k);
+    this._syncWin();
+    try { localStorage.removeItem(k); } catch {}
+  }
+};
+safeLS._readWin();
+
+let token = safeLS.get(TOKEN_KEY) || '';
 let me = null;
 let activeTab = 'party';
 let ws = null;
+/* 'online' = connected to Node.js server.js; 'local' = static GitHub Pages browser mode */
+let backendMode = 'local';
+let localParty = null;
+let bc = null;
+try { bc = new BroadcastChannel('eoz_local_sync'); } catch {}
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-function showMsg(text, ok = false) {
+function showMsg(text, kind = 'err') {
   const el = $('msg');
   el.textContent = text;
-  el.className = 'msg ' + (ok ? 'ok' : 'err');
+  el.className = 'msg ' + (kind === true ? 'ok' : kind === false ? 'err' : kind);
 }
 function clearMsg() { $('msg').className = 'msg'; }
 
+function defaultGameUrl() {
+  const saved = (safeLS.get(GAME_URL_KEY) || '').trim();
+  if (saved) return saved;
+  if (location.protocol === 'file:') return './game.html';
+  if (/github\.io$/i.test(location.hostname) || location.pathname.includes('/LOG-IN')) return './game.html';
+  return '/game';
+}
+function updateGameLinks() {
+  const url = defaultGameUrl();
+  if ($('soloLink')) $('soloLink').setAttribute('href', url);
+  if ($('launchGame')) $('launchGame').setAttribute('href', url);
+}
+
+/* ---------- Built-in Static / GitHub Pages Local Backend ---------- */
+function readLocalDb() {
+  try {
+    const d = JSON.parse(safeLS.get(LOCAL_DB_KEY) || 'null');
+    if (d && Array.isArray(d.users)) { if (!Array.isArray(d.friends)) d.friends = []; return d; }
+  } catch {}
+  return { seq: 1, users: [], friends: [], party: null };
+}
+function writeLocalDb(db) {
+  safeLS.set(LOCAL_DB_KEY, JSON.stringify(db));
+  if (bc) try { bc.postMessage({ t: 'sync' }); } catch {}
+}
+function localHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return 'h_' + (h >>> 0).toString(16);
+}
+function localSignup(body) {
+  const db = readLocalDb();
+  const username = String(body.username || '').trim().replace(/^@+/, '');
+  const displayName = String(body.displayName || username).trim().slice(0, 24) || username;
+  const password = String(body.password || '');
+  if (!/^[A-Za-z0-9_.-]{2,20}$/.test(username)) throw new Error('Username must be 2–20 letters, numbers, _, . or -.');
+  if (password.length < 4) throw new Error('Password must be at least 4 characters.');
+  if (db.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+    throw new Error('Username is already taken.');
+  }
+  const id = ++db.seq;
+  const user = { id, username, displayName, pass: localHash(username.toLowerCase() + ':' + password), unlockedLevel: 1, kills: 0, createdAt: Date.now() };
+  db.users.push(user);
+  writeLocalDb(db);
+  const tok = 'loc_' + id + '_' + Math.random().toString(36).slice(2, 12);
+  return { token: tok, user: pubLocalUser(user) };
+}
+function localLogin(body) {
+  const db = readLocalDb();
+  const username = String(body.username || '').trim().replace(/^@+/, '');
+  const password = String(body.password || '');
+  const user = db.users.find((u) => u.username.toLowerCase() === username.toLowerCase());
+  if (!user || user.pass !== localHash(user.username.toLowerCase() + ':' + password)) {
+    throw new Error('Invalid username or password. (Using Browser Mode — sign up first if new here!)');
+  }
+  const tok = 'loc_' + user.id + '_' + Math.random().toString(36).slice(2, 12);
+  return { token: tok, user: pubLocalUser(user) };
+}
+function pubLocalUser(u) {
+  return { id: u.id, username: u.username, displayName: u.displayName, unlockedLevel: u.unlockedLevel || 1, kills: u.kills || 0 };
+}
+function localMe() {
+  const db = readLocalDb();
+  const uid = +(token.split('_')[1] || 0);
+  const user = db.users.find((u) => u.id === uid);
+  if (!user) throw new Error('Session expired.');
+  const friends = [], incomingRequests = [], outgoingRequests = [];
+  for (const f of db.friends) {
+    if (f.a !== uid && f.b !== uid) continue;
+    const oid = f.a === uid ? f.b : f.a;
+    const ou = db.users.find((u) => u.id === oid);
+    if (!ou) continue;
+    const entry = { requestId: f.id, id: ou.id, username: ou.username, displayName: ou.displayName, unlockedLevel: ou.unlockedLevel || 1, online: true };
+    if (f.status === 'accepted') friends.push(entry);
+    else if (f.b === uid) incomingRequests.push(entry);
+    else outgoingRequests.push(entry);
+  }
+  return { user: pubLocalUser(user), friends, incomingRequests, outgoingRequests, party: localParty, partyInvites: [], onlineCount: db.users.length || 1 };
+}
+function localApi(url, method, body) {
+  const db = readLocalDb();
+  const uid = +(token.split('_')[1] || 0);
+  if (url === '/api/signup') return localSignup(body || {});
+  if (url === '/api/login') return localLogin(body || {});
+  if (url === '/api/logout') return { ok: true };
+  if (url === '/api/me') return localMe();
+  if (url === '/api/progress') {
+    const user = db.users.find((u) => u.id === uid);
+    if (user) {
+      const lv = (body && (body.unlockedLevel ?? body.unlocked)) | 0;
+      if (lv > 0) user.unlockedLevel = Math.max(user.unlockedLevel || 1, Math.min(9, lv));
+      const addK = Math.max(0, (body && body.kills) | 0);
+      if (addK > 0) user.kills = (user.kills || 0) + addK;
+      writeLocalDb(db);
+    }
+    return { ok: true, user: user ? pubLocalUser(user) : null };
+  }
+  if (url.startsWith('/api/players')) {
+    let rawQ = '';
+    try { rawQ = decodeURIComponent((url.split('?q=')[1] || '')); } catch { rawQ = (url.split('?q=')[1] || ''); }
+    const q = rawQ.trim().replace(/^@+/, '').toLowerCase();
+    const myF = db.friends.filter((f) => f.a === uid || f.b === uid);
+    const matched = db.users
+      .filter((u) => !q || u.username.toLowerCase().includes(q) || u.displayName.toLowerCase().includes(q));
+    matched.sort((a, b) => (a.id === uid ? 1 : 0) - (b.id === uid ? 1 : 0) || (b.id - a.id));
+    const players = matched
+      .slice(0, 30)
+      .map((u) => {
+        let relationship = 'none', requestId = null;
+        if (u.id === uid) relationship = 'self';
+        else {
+          const f = myF.find((x) => x.a === u.id || x.b === u.id);
+          if (f) { relationship = f.status === 'accepted' ? 'friend' : (f.a === uid ? 'pending_sent' : 'pending_received'); requestId = f.id; }
+        }
+        return { ...pubLocalUser(u), online: true, relationship, requestId };
+      });
+    return { players, onlineCount: db.users.length || 1 };
+  }
+  if (url === '/api/friends/request') {
+    const tid = (body && body.userId) | 0;
+    if (!tid || tid === uid) throw new Error('Invalid player.');
+    if (db.friends.some((f) => (f.a === uid && f.b === tid) || (f.a === tid && f.b === uid))) throw new Error('Already friends or pending.');
+    db.friends.push({ id: ++db.seq, a: uid, b: tid, status: 'pending' });
+    writeLocalDb(db);
+    return { ok: true };
+  }
+  if (url === '/api/friends/accept') {
+    const f = db.friends.find((x) => x.id === ((body && body.requestId) | 0) && x.b === uid);
+    if (!f) throw new Error('Request not found.');
+    f.status = 'accepted'; writeLocalDb(db); return { ok: true };
+  }
+  if (url === '/api/friends/decline') {
+    db.friends = db.friends.filter((x) => !(x.id === ((body && body.requestId) | 0) && (x.a === uid || x.b === uid)));
+    writeLocalDb(db); return { ok: true };
+  }
+  if (url === '/api/friends/remove') {
+    const tid = (body && body.userId) | 0;
+    db.friends = db.friends.filter((x) => !((x.a === uid && x.b === tid) || (x.a === tid && x.b === uid)));
+    writeLocalDb(db); return { ok: true };
+  }
+  if (url === '/api/party/create') {
+    const u = db.users.find((x) => x.id === uid);
+    localParty = { id: Date.now(), leaderId: uid, level: 1, maxSize: MAX_PARTY, inGame: false, members: [{ ...pubLocalUser(u), online: true, leader: true }], chat: [] };
+    return { ok: true, party: localParty };
+  }
+  if (url === '/api/party/leave') { localParty = null; return { ok: true, party: null }; }
+  if (url === '/api/party/chat') {
+    const u = db.users.find((x) => x.id === uid);
+    if (!localParty) throw new Error('Create a party first.');
+    const text = String((body && body.text) || '').trim().slice(0, 180);
+    if (!text) throw new Error('Message cannot be empty.');
+    localParty.chat.push({ userId: uid, username: u.username, displayName: u.displayName, text, ts: Date.now() });
+    return { ok: true, chat: localParty.chat.slice(-25) };
+  }
+  if (url === '/api/party/start') {
+    throw new Error('Cross-device 4-player co-op requires an Online Backend Server URL. Open "⚙ Server / Game Link" at the top to connect one!');
+  }
+  throw new Error('Connect an Online Backend Server URL for full multiplayer.');
+}
+
+/* ---------- Network + Auto-Fallback API ---------- */
+function apiBase() {
+  const custom = (safeLS.get(SERVER_KEY) || '').trim().replace(/\/+$/, '');
+  if (custom) return custom;
+  if (location.protocol.startsWith('http') && !/github\.io$/i.test(location.hostname)) return location.origin;
+  return '';
+}
+
+async function detectBackend() {
+  const custom = (safeLS.get(SERVER_KEY) || '').trim().replace(/\/+$/, '');
+  $('cfgServer').value = custom;
+  $('cfgGameUrl').value = safeLS.get(GAME_URL_KEY) || '';
+  updateGameLinks();
+  const base = apiBase();
+  if (!base) {
+    setBackendStatus('local');
+    return false;
+  }
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    const r = await fetch(base + '/api/health', { signal: ctrl.signal });
+    clearTimeout(timer);
+    const d = await r.json().catch(() => null);
+    if (r.ok && d && d.ok) {
+      setBackendStatus('online', d.onlineUsers || 1);
+      return true;
+    }
+  } catch {}
+  setBackendStatus('local');
+  return false;
+}
+
+function setBackendStatus(mode, online = 1) {
+  backendMode = mode;
+  if (mode === 'online') {
+    $('srvDot').className = 'dot on';
+    $('srvTxt').textContent = safeLS.get(SERVER_KEY) ? 'Online Server Live' : 'Server Online';
+    $('onlineCnt').textContent = online;
+    $('dModeDot').className = 'dot on';
+    $('dModeTxt').textContent = 'ONLINE CO-OP READY';
+  } else {
+    $('srvDot').className = 'dot warn';
+    $('srvTxt').textContent = 'GitHub Pages · Browser Mode';
+    $('dModeDot').className = 'dot warn';
+    $('dModeTxt').textContent = 'BROWSER MODE';
+  }
+}
+
 async function api(url, method = 'GET', body = null) {
+  if (backendMode === 'local') return localApi(url, method, body);
   const opts = { method, headers: {} };
   if (token) opts.headers.Authorization = 'Bearer ' + token;
   if (body) {
     opts.headers['Content-Type'] = 'application/json';
     opts.body = JSON.stringify(body);
   }
-  const res = await fetch(url, opts);
+  const res = await fetch(apiBase() + url, opts);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || ('Request failed (' + res.status + ')'));
   return data;
 }
+
+/* ---------- Server / Game URL Config ---------- */
+$('toggleCfg').onclick = () => {
+  $('cfgPanel').classList.toggle('hidden');
+  $('cfgServer').value = safeLS.get(SERVER_KEY) || '';
+  $('cfgGameUrl').value = safeLS.get(GAME_URL_KEY) || '';
+};
+$('bSaveCfg').onclick = async () => {
+  const s = $('cfgServer').value.trim().replace(/\/+$/, '');
+  const g = $('cfgGameUrl').value.trim();
+  if (s) safeLS.set(SERVER_KEY, s); else safeLS.del(SERVER_KEY);
+  if (g) safeLS.set(GAME_URL_KEY, g); else safeLS.del(GAME_URL_KEY);
+  updateGameLinks();
+  const online = await detectBackend();
+  $('cfgPanel').classList.add('hidden');
+  showMsg(online ? 'Connected to Online Server: ' + apiBase() : 'Saved settings. Running in Browser Mode (no backend reachable at that URL).', online ? 'ok' : 'info');
+  if (token) { await loadDashboard(); if (backendMode === 'online') connectWs(); }
+};
+$('bResetCfg').onclick = async () => {
+  safeLS.del(SERVER_KEY);
+  safeLS.del(GAME_URL_KEY);
+  updateGameLinks();
+  await detectBackend();
+  $('cfgPanel').classList.add('hidden');
+  showMsg('Reset to default links.', 'ok');
+};
 
 /* Password show/hide toggles */
 document.querySelectorAll('[data-eye]').forEach((btn) => {
@@ -301,7 +613,7 @@ function switchAuthTab(which) {
 }
 $('tabLogin').onclick = () => switchAuthTab('login');
 $('tabSignup').onclick = () => switchAuthTab('signup');
-if (location.pathname === '/signup') switchAuthTab('signup');
+if (location.pathname.includes('/signup')) switchAuthTab('signup');
 
 function switchDashTab(tab) {
   activeTab = tab;
@@ -316,21 +628,20 @@ $('stParty').onclick = () => switchDashTab('party');
 $('stFriends').onclick = () => switchDashTab('friends');
 $('stReq').onclick = () => switchDashTab('req');
 
-/* Live WebSocket sync on the website */
+/* Live WebSocket sync when Online Server is connected */
 function disconnectWs() {
   if (ws) { try { ws.close(); } catch {} ws = null; }
-  $('srvDot').className = 'dot';
 }
 function connectWs() {
   disconnectWs();
-  if (!token) return;
+  if (!token || backendMode !== 'online') return;
   try {
-    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const sock = new WebSocket(`${proto}//${location.host}/ws`);
+    const u = new URL(apiBase());
+    const proto = u.protocol === 'https:' ? 'wss:' : 'ws:';
+    const sock = new WebSocket(`${proto}//${u.host}/ws`);
     ws = sock;
     sock.onopen = () => {
-      $('srvDot').className = 'dot on';
-      $('srvTxt').textContent = 'Server Live';
+      setBackendStatus('online', me ? me.onlineCount : 1);
       sock.send(JSON.stringify({ type: 'auth', token }));
     };
     sock.onmessage = (ev) => {
@@ -358,22 +669,23 @@ function connectWs() {
             me.partyInvites = (me.partyInvites || []).filter((i) => i.partyId !== m.invite.partyId);
             me.partyInvites.push(m.invite);
             renderInvites();
-            showMsg((m.invite.fromDisplayName || m.invite.fromUsername) + ' invited you to their party!', true);
+            showMsg((m.invite.fromDisplayName || m.invite.fromUsername) + ' invited you to their party!', 'ok');
           }
         } else if (m.type === 'party_game_start') {
-          showMsg('Squad leader started Level ' + m.level + '! Opening game…', true);
-          setTimeout(() => { location.href = '/game'; }, 500);
+          showMsg('Squad leader started Level ' + m.level + '! Opening game…', 'ok');
+          setTimeout(() => { location.href = defaultGameUrl(); }, 500);
         }
       } catch {}
     };
     sock.onclose = () => {
-      if (ws === sock) {
-        ws = null;
-        if (token) setTimeout(connectWs, 3000);
-      }
+      if (ws === sock && token && backendMode === 'online') setTimeout(connectWs, 3000);
     };
     sock.onerror = () => {};
   } catch {}
+}
+
+if (bc) {
+  bc.onmessage = () => { if (token && backendMode === 'local') loadDashboard(); };
 }
 
 /* Forms */
@@ -382,16 +694,16 @@ $('loginForm').onsubmit = async (e) => {
   clearMsg();
   try {
     const data = await api('/api/login', 'POST', {
-      username: $('lUser').value.trim(),
+      username: $('lUser').value.trim().replace(/^@+/, ''),
       password: $('lPass').value
     });
     token = data.token;
-    localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem('eoz_user', JSON.stringify(data.user));
+    safeLS.set(TOKEN_KEY, token);
+    safeLS.set('eoz_user', JSON.stringify(data.user));
     $('lPass').value = '';
-    showMsg('Welcome back, ' + (data.user.displayName || data.user.username) + '!', true);
+    showMsg('Welcome back, ' + (data.user.displayName || data.user.username) + '!', 'ok');
     await loadDashboard();
-    connectWs();
+    if (backendMode === 'online') connectWs();
   } catch (err) {
     showMsg(err.message);
   }
@@ -404,18 +716,18 @@ $('signupForm').onsubmit = async (e) => {
   if (pass !== $('sPass2').value) return showMsg('Passwords do not match.');
   try {
     const data = await api('/api/signup', 'POST', {
-      username: $('sUser').value.trim(),
-      displayName: $('sDisplay').value.trim() || $('sUser').value.trim(),
+      username: $('sUser').value.trim().replace(/^@+/, ''),
+      displayName: $('sDisplay').value.trim() || $('sUser').value.trim().replace(/^@+/, ''),
       password: pass
     });
     token = data.token;
-    localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem('eoz_user', JSON.stringify(data.user));
+    safeLS.set(TOKEN_KEY, token);
+    safeLS.set('eoz_user', JSON.stringify(data.user));
     $('sPass').value = '';
     $('sPass2').value = '';
-    showMsg('Survivor account created! Add friends and launch co-op.', true);
+    showMsg('Survivor account created! Welcome, ' + data.user.username + '.', 'ok');
     await loadDashboard();
-    connectWs();
+    if (backendMode === 'online') connectWs();
   } catch (err) {
     showMsg(err.message);
   }
@@ -426,20 +738,21 @@ $('bLogout').onclick = async () => {
   disconnectWs();
   token = '';
   me = null;
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem('eoz_user');
+  localParty = null;
+  safeLS.del(TOKEN_KEY);
+  safeLS.del('eoz_user');
   $('dashCard').classList.add('hidden');
   $('authCard').classList.remove('hidden');
-  showMsg('Logged out.', true);
+  showMsg('Logged out.', 'ok');
 };
 
 $('copyLink').onclick = async () => {
-  const url = location.origin + '/';
+  const url = location.href.split('#')[0];
   try {
     await navigator.clipboard.writeText(url);
-    showMsg('Copied website link: ' + url, true);
+    showMsg('Copied website link: ' + url, 'ok');
   } catch {
-    showMsg('Share this URL with friends: ' + url, true);
+    showMsg('Share this URL with friends: ' + url, 'ok');
   }
 };
 
@@ -481,14 +794,12 @@ function renderInvites() {
     b.className = 'invite-banner';
     b.innerHTML = `<div><b>Party Invite</b><div style="font-size:13px;color:#e6cccc"><b>${esc(inv.fromDisplayName || inv.fromUsername)}</b> invited you (${inv.membersCount || 1}/${inv.maxSize || 4} players)</div></div>`;
     const acts = document.createElement('div');
-    acts.className = 'acts';
-    acts.style.display = 'flex';
-    acts.style.gap = '6px';
+    acts.style.cssText = 'display:flex;gap:6px';
     acts.append(
       makeBtn('Accept', '', async () => {
         try {
           await api('/api/party/accept', 'POST', { partyId: inv.partyId });
-          showMsg('Joined party!', true);
+          showMsg('Joined party!', 'ok');
           switchDashTab('party');
           await loadDashboard();
         } catch (e) { showMsg(e.message); await loadDashboard(); }
@@ -521,6 +832,7 @@ function renderParty() {
   const isLeader = party && me && party.leaderId === me.user.id;
   $('pBadge').textContent = `${members.length}/${MAX_PARTY}`;
   $('dParty').textContent = `${members.length}/${MAX_PARTY}`;
+  $('partyHint').textContent = backendMode === 'local' ? 'Browser Mode · Set Server URL for Online Co-op' : 'Max 4 Players';
 
   const slots = $('partySlots');
   slots.innerHTML = '';
@@ -549,7 +861,7 @@ function renderParty() {
   ctl.innerHTML = '';
   if (!party) {
     ctl.appendChild(makeBtn('+ Create Party (1/4)', '', async () => {
-      try { await api('/api/party/create', 'POST'); showMsg('Party created! Invite friends from your Friends list.', true); await loadDashboard(); } catch (e) { showMsg(e.message); }
+      try { await api('/api/party/create', 'POST'); showMsg('Party created!', 'ok'); await loadDashboard(); } catch (e) { showMsg(e.message); }
     }));
   } else {
     const row = document.createElement('div');
@@ -569,8 +881,8 @@ function renderParty() {
         try {
           const lv = +($('pLevelSel') ? $('pLevelSel').value : party.level) || 1;
           await api('/api/party/start', 'POST', { level: lv });
-          location.href = '/game';
-        } catch (err) { showMsg(err.message); }
+          location.href = defaultGameUrl();
+        } catch (err) { showMsg(err.message, backendMode === 'local' ? 'info' : 'err'); }
       });
       startBtn.disabled = members.length < 2;
       ctl.appendChild(startBtn);
@@ -581,7 +893,7 @@ function renderParty() {
       ctl.appendChild(note);
     }
     ctl.appendChild(makeBtn('Leave Party', 'dark', async () => {
-      try { await api('/api/party/leave', 'POST'); showMsg('Left party.', true); await loadDashboard(); } catch (err) { showMsg(err.message); }
+      try { await api('/api/party/leave', 'POST'); showMsg('Left party.', 'ok'); await loadDashboard(); } catch (err) { showMsg(err.message); }
     }));
   }
   renderChat();
@@ -589,7 +901,7 @@ function renderParty() {
 
 function renderDashboard() {
   if (!me || !me.user) return;
-  localStorage.setItem('eoz_user', JSON.stringify(me.user));
+  safeLS.set('eoz_user', JSON.stringify(me.user));
   $('authCard').classList.add('hidden');
   $('dashCard').classList.remove('hidden');
   $('dName').textContent = me.user.displayName || me.user.username;
@@ -597,9 +909,7 @@ function renderDashboard() {
   $('dLevel').textContent = me.user.unlockedLevel || 1;
   $('dKills').textContent = me.user.kills || 0;
   $('dFriends').textContent = me.friends.length;
-  $('onlineCnt').textContent = me.onlineCount || 1;
-  $('srvDot').className = 'dot on';
-  $('srvTxt').textContent = 'Server Live';
+  if (backendMode === 'online') $('onlineCnt').textContent = me.onlineCount || 1;
 
   $('fBadge').textContent = me.friends.length;
   $('rBadge').innerHTML = me.incomingRequests.length ? `${me.incomingRequests.length}<span class="badge">NEW</span>` : '0';
@@ -615,9 +925,9 @@ function renderDashboard() {
     const invBtn = makeBtn(inParty ? 'In Party' : (partyFull ? 'Full' : 'Invite'), inParty || partyFull ? 'dark' : '', async () => {
       try {
         await api('/api/party/invite', 'POST', { userId: f.id });
-        showMsg('Party invite sent to ' + (f.displayName || f.username) + '!', true);
+        showMsg('Party invite sent to ' + (f.displayName || f.username) + '!', 'ok');
         await loadDashboard();
-      } catch (e) { showMsg(e.message); }
+      } catch (e) { showMsg(e.message, backendMode === 'local' ? 'info' : 'err'); }
     });
     invBtn.disabled = inParty || partyFull;
     box.append(invBtn, makeBtn('Remove', 'dark', async () => {
@@ -628,7 +938,7 @@ function renderDashboard() {
   renderList($('reqList'), me.incomingRequests, 'No pending friend requests.', (box, r) => {
     box.append(
       makeBtn('Accept', '', async () => {
-        try { await api('/api/friends/accept', 'POST', { requestId: r.requestId }); showMsg('Friend request accepted!', true); await loadDashboard(); } catch (e) { showMsg(e.message); }
+        try { await api('/api/friends/accept', 'POST', { requestId: r.requestId }); showMsg('Friend request accepted!', 'ok'); await loadDashboard(); } catch (e) { showMsg(e.message); }
       }),
       makeBtn('Decline', 'dark', async () => {
         try { await api('/api/friends/decline', 'POST', { requestId: r.requestId }); await loadDashboard(); } catch (e) { showMsg(e.message); }
@@ -647,8 +957,8 @@ async function loadDashboard() {
   } catch {
     token = '';
     me = null;
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem('eoz_user');
+    safeLS.del(TOKEN_KEY);
+    safeLS.del('eoz_user');
     $('dashCard').classList.add('hidden');
     $('authCard').classList.remove('hidden');
   }
@@ -657,10 +967,10 @@ async function loadDashboard() {
 async function searchPlayers() {
   if (!token) return;
   try {
-    const q = encodeURIComponent($('qSearch').value.trim());
+    const q = encodeURIComponent($('qSearch').value.trim().replace(/^@+/, ''));
     const data = await api('/api/players' + (q ? '?q=' + q : ''));
-    if (typeof data.onlineCount === 'number') $('onlineCnt').textContent = data.onlineCount;
-    renderList($('playerList'), data.players, 'No other accounts registered yet. Share this website link with friends!', (box, p) => {
+    if (backendMode === 'online' && typeof data.onlineCount === 'number') $('onlineCnt').textContent = data.onlineCount;
+    renderList($('playerList'), data.players, backendMode === 'local' ? 'Browser Mode stores accounts on this device. Connect a Backend Server URL above so friends everywhere can sign up!' : 'No other accounts registered yet. Share this website link with friends!', (box, p) => {
       if (p.relationship === 'self') {
         const sp = document.createElement('span'); sp.className = 'pill'; sp.textContent = 'YOU'; box.appendChild(sp);
       } else if (p.relationship === 'friend') {
@@ -671,11 +981,11 @@ async function searchPlayers() {
         }));
       } else if (p.relationship === 'pending_received') {
         box.appendChild(makeBtn('Accept', '', async () => {
-          try { await api('/api/friends/accept', 'POST', { requestId: p.requestId }); showMsg('Now friends with ' + p.username + '!', true); await loadDashboard(); } catch (e) { showMsg(e.message); }
+          try { await api('/api/friends/accept', 'POST', { requestId: p.requestId }); showMsg('Now friends with ' + p.username + '!', 'ok'); await loadDashboard(); } catch (e) { showMsg(e.message); }
         }));
       } else {
         box.appendChild(makeBtn('+ Add', '', async () => {
-          try { await api('/api/friends/request', 'POST', { userId: p.id }); showMsg('Friend request sent to ' + p.username + '!', true); await loadDashboard(); } catch (e) { showMsg(e.message); }
+          try { await api('/api/friends/request', 'POST', { userId: p.id }); showMsg('Friend request sent to ' + p.username + '!', 'ok'); await loadDashboard(); } catch (e) { showMsg(e.message); }
         }));
       }
     });
@@ -699,19 +1009,15 @@ $('chatForm').onsubmit = async (e) => {
 $('bSearch').onclick = searchPlayers;
 $('qSearch').oninput = searchPlayers;
 
-/* Health check for server pill */
-fetch('/api/health').then((r) => r.json()).then((d) => {
-  $('srvDot').className = 'dot on';
-  $('srvTxt').textContent = 'Server Online';
-  if (typeof d.onlineCount === 'number') $('onlineCnt').textContent = d.onlineCount;
-}).catch(() => {
-  $('srvDot').className = 'dot off';
-  $('srvTxt').textContent = 'Offline Preview';
-});
-
-if (token) {
-  loadDashboard().then(() => { if (token) connectWs(); });
-}
+/* Boot: auto-detect live server.js OR fall back seamlessly to GitHub Pages Browser Mode */
+(async () => {
+  updateGameLinks();
+  await detectBackend();
+  if (token) {
+    await loadDashboard();
+    if (token && backendMode === 'online') connectWs();
+  }
+})();
 </script>
 </body>
 </html>
