@@ -1,0 +1,12 @@
+{
+  "name": "end-of-zombies-multiplayer",
+  "version": "1.0.0",
+  "description": "End Of Zombies — Mobile-Optimized 3D Co-op Zombie Shooter with Real HTML Account Portal & 4-Player Party Multiplayer",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
