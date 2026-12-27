@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: end-of-zombies-server
+    runtime: node
+    plan: free
+    buildCommand: "echo 'Zero-dependency Node 22 server ready'"
+    startCommand: "node server.js"
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: "0.0.0.0"
